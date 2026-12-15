@@ -1,0 +1,5 @@
+.impeccable/
+__pycache__/
+*.html
+!template/index.html
+.DS_Store
