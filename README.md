@@ -12,6 +12,19 @@ Claude Wrapped is a [Claude Code](https://code.claude.com/docs) skill. It reads 
 
 The screenshots use made-up data.
 
+## Share it
+
+The last screen turns your Wrapped into images ready to post. Pick one or download them all in a ZIP. Project names stay out unless you ask for them.
+
+| Format | Size | Made for |
+|---|---|---|
+| Story | 1080 x 1920 | Instagram, TikTok, WhatsApp |
+| Post | 1080 x 1350 | Instagram, Facebook |
+| Square | 1080 x 1080 | LinkedIn, Threads |
+| Landscape | 1920 x 1080 | X, LinkedIn, YouTube |
+
+![Four downloadable images: story, post, square and landscape](docs/share.png)
+
 ## Install
 
 ```bash
@@ -51,6 +64,6 @@ The script only reads, and it sends nothing. With `--github` it asks GitHub for 
 
 ## Develop
 
-`python3 scripts/test_wrapped.py` runs the tests. The page is `template/`: copy in `strings.js`, the 3D world in `scene.js`, the screens in `story.js`. To add a language, add a block to `strings.js` and its code to `--lang` in `wrapped.py`.
+`python3 scripts/test_wrapped.py` runs the tests. The page is `template/`: copy in `strings.js`, the 3D world in `scene.js`, the screens in `story.js`, the images to download in `share.js`. To add a language, add a block to `strings.js` and its code to `--lang` in `wrapped.py`.
 
 Unofficial fan project, not affiliated with Anthropic. Claude and Clawd belong to Anthropic. The code is under the MIT license.

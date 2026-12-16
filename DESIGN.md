@@ -23,6 +23,10 @@ A story in full-screen sentences, acted out by one voxel Clawd. Everything is in
 
 One world unit is one pixel of Clawd as the terminal draws it: body 12x8x7, eyes 1x2, legs 1x2.
 
+## Images to share
+
+`share.js` redraws a screen on a canvas with the same words, colours and 3D scene. Vertical formats stack words over the scene; landscape puts them side by side. Stories keep the top 250 and the bottom 330 pixels free, because the apps cover them. Project names and prompt text are off by default.
+
 ## Limits
 
 - Up to 820 px wide, the text sits on top and the world takes the bottom 42% of the screen.

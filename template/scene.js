@@ -225,17 +225,18 @@ function createWorld(canvas, labelBox, D, calm) {
     camera.lookAt(cam.at);
     camera.setViewOffset(w, h, (.5 - region.x) * w, (.5 - region.y) * h, w, h);
   }
-  const tmp = V(0, 0, 0);
+  const spot = l => { const p = l.p.clone().project(camera); return { x: (p.x + 1) / 2 * w, y: (1 - p.y) / 2 * h }; };
   function tag() {
     [...labelBox.children].forEach((e, i) => {
-      tmp.copy(now.labels[i].p).project(camera);
-      e.style.transform = `translate(${((tmp.x + 1) / 2 * w).toFixed(1)}px, ${((1 - tmp.y) / 2 * h).toFixed(1)}px) translate(-50%, ${e.classList.contains('under') ? '0' : '-100%'})`;
+      const { x, y } = spot(now.labels[i]);
+      e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, ${e.classList.contains('under') ? '0' : '-100%'})`;
     });
     labelBox.style.opacity = calm ? 1 : ease((clock - now.born - .7) / .5);
   }
+  function drop() { if (old) { world.remove(old.g); if (old.mesh) old.mesh.dispose(); old = null; } }
   function frame(dt) {
     clock += dt;
-    if (old && clock - old.gone > .3) { world.remove(old.g); old.mesh && old.mesh.dispose(); old = null; }
+    if (old && clock - old.gone > .3) drop();
     if (old) grow(old, 9);
     grow(now, calm ? 9 : clock - now.born);
     place(calm, dt); aim(calm ? 1 : 1 - Math.exp(-dt * 4.2)); tag();
@@ -252,21 +253,22 @@ function createWorld(canvas, labelBox, D, calm) {
 
   return {
     show(id) {
-      if (old) world.remove(old.g);
+      drop();
       old = now; if (old) old.gone = clock;
       if (now) hop = { p: hero.g.position.clone(), r: hero.g.rotation.y % (Math.PI * 2), s: hero.g.scale.z, t: clock };
       const first = !now;
       now = stage(id);
       if (first) { place(true, 0); aim(1); }
-      if (calm) { if (old) { world.remove(old.g); old = null; } frame(0); } else run();
+      if (calm) { drop(); frame(0); } else run();
     },
-    resize() {
-      w = innerWidth; h = innerHeight;
-      region = w > 820 ? { x: .735, y: .55, w: .46, h: .7 } : { x: .5, y: .755, w: .9, h: .36 };
-      gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); gl.setSize(w, h, false);
+    resize(width = innerWidth, height = innerHeight, area = null, ratio = Math.min(devicePixelRatio || 1, 2)) {
+      w = width; h = height;
+      region = area || (w > 820 ? { x: .735, y: .55, w: .46, h: .7 } : { x: .5, y: .755, w: .9, h: .36 });
+      gl.setPixelRatio(ratio); gl.setSize(w, h, false);
       camera.aspect = w / h; camera.updateProjectionMatrix();
       if (now) { aim(1); if (calm) frame(0); }
     },
+    labels: () => (now.labels || []).map(l => ({ ...spot(l), text: l.t, cls: l.cls || '' })),
     point(x, y) { pointer.x = x; pointer.y = y; },
     poke(x, y) {
       ray.setFromCamera({ x, y }, camera);
