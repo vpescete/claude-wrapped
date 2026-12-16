@@ -77,7 +77,7 @@ function card(ctx, f, hide, x, width, paint) {
 }
 
 let studio = null; // a second world, still and out of sight
-function drawPicture(id, format, hide) {
+async function drawPicture(id, format, hide) {
   const f = FORMATS[format], [, color, dark, , foot] = screens.find(s => s[0] === id), canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
   const ink = dark ? '#faf9f5' : '#141413', soft = dark ? '#c9c6bc' : '#45433e', wash = dark ? 'rgb(250 249 245 / .11)' : 'rgb(20 20 19 / .09)';
   canvas.width = f.w; canvas.height = f.h;
@@ -132,16 +132,17 @@ function setUpSharing() {
     box.querySelector('[data-save=all]').textContent = S.all(count());
     ready = null;
     await Promise.all(['400 40px "Source Serif 4"', '400 40px "Hanken Grotesk"', '600 40px "Hanken Grotesk"'].map(x => document.fonts.load(x))).catch(() => {}); // offline: fall back to system fonts
-    const blob = await drawPicture(at.id, at.format, at.hide);
+    const blob = await drawPicture(at.id, at.format, at.hide).catch(e => { console.error(e); });
     if (mine !== turn) return; // a newer choice is being drawn
+    if (!blob) { status.textContent = S.failed; return; }
     URL.revokeObjectURL(img.src);
     ready = blob; img.src = URL.createObjectURL(blob); img.alt = `${L[at.id].name}, ${S.formats[at.format][0]}`;
   }
   async function everything() {
-    const files = [];
-    for (const format of Object.keys(FORMATS)) for (const [i, id] of pictures().entries()) {
-      status.textContent = S.busy(files.length + 1, count());
-      files.push([`${format}/${String(i + 1).padStart(2, '0')}-${id}.png`, new Uint8Array(await (await drawPicture(id, format, at.hide)).arrayBuffer())]);
+    const files = [], hide = at.hide, ids = pictures(), total = count(); // the choices as they were at the click
+    for (const format of Object.keys(FORMATS)) for (const [i, id] of ids.entries()) {
+      status.textContent = S.busy(files.length + 1, total);
+      files.push([`${format}/${String(i + 1).padStart(2, '0')}-${id}.png`, new Uint8Array(await (await drawPicture(id, format, hide)).arrayBuffer())]);
     }
     return new Blob(zip(files), { type: 'application/zip' });
   }
@@ -167,9 +168,15 @@ function setUpSharing() {
   box.addEventListener('change', e => {
     const t = e.target;
     if (t.name === 'format') at.format = t.value; else if (t === select) at.id = t.value; else at.hide = t.checked;
+    if (save) status.textContent = ''; // the last outcome is about the last choice
     refresh();
   });
-  box.addEventListener('click', e => { const b = e.target.closest('[data-save]'); if (b) download(b.dataset.save); else if (e.target === box || e.target.closest('.close')) box.close(); });
+  const outside = e => { const r = box.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-save]');
+    if (b) download(b.dataset.save);
+    else if (e.target.closest('.close') || (e.target === box && outside(e))) box.close();
+  });
   $('pictures').onclick = () => { box.showModal(); refresh(); };
 }
 if (world) setUpSharing();
