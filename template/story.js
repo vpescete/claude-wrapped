@@ -40,7 +40,7 @@ const screens = [
   ['automation', '#e6c8d4', 0, D.automation, D.automation && L.range(F.date(D.automation.since), F.date(D.today)), () => words(L.automation.title(D, F), L.automation.text(D, F))],
   ['badges', '#f0eee6', 0, D.badges.length, period, () => words(L.badges.title, '', `<ul class="habits">${D.badges.map(([k, a, b], i) => `<li style="--c:${MIXED[i % MIXED.length]}">${icon(k)}<div><h2>${esc(L.badges.list[k][0])}</h2><span>${esc(L.badges.list[k][1](F, a, b, D.covered && F.date(D.covered)))}</span></div></li>`).join('')}</ul>`)],
   ['summary', '#1f1e1d', 1, 1, `${period}. ${L.summary.foot}`, () => `<div class="card"><h1>${esc(L.summary.title(D))}</h1><dl>${facts.map(([v, k]) => `<div><dt>${esc(L.summary.rows[k])}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>
-    <div class="acts"><button class="main" id="copy">${L.summary.copy}</button><button data-go="0">${L.summary.again}</button></div>
+    <div class="acts"><button class="main" id="pictures">${L.share.open}</button><button id="copy">${L.summary.copy}</button><button data-go="0">${L.summary.again}</button></div>
     <details><summary>${L.summary.how}</summary><ul>${L.summary.notes(D, F).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`],
 ].filter(s => s[3]);
 
@@ -54,7 +54,7 @@ $('prev').setAttribute('aria-label', L.prev); $('next').setAttribute('aria-label
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const story = $('story'), sections = [...story.children], ticks = [...$('ticks').children];
 const world = createWorld($('world'), $('labels'), D, calm);
-document.body.classList.toggle('flat', !world);
+document.body.classList.toggle('flat', !world); // no 3D: a flat Clawd, and no pictures to share
 let here = -1;
 function go(i, instant) {
   const to = i < 0 ? sections.length - 1 : Math.min(i, sections.length - 1);
@@ -84,7 +84,7 @@ addEventListener('click', e => {
   if (b) return go(+b.dataset.go);
   if (world && !e.target.closest('button, a, summary, .card')) world.poke(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
 });
-addEventListener('keydown', e => { const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s) { e.preventDefault(); go(Math.max(here + s, 0)); } });
+addEventListener('keydown', e => { if ($('share').open) return; const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s) { e.preventDefault(); go(Math.max(here + s, 0)); } });
 $('prev').onclick = () => go(Math.max(here - 1, 0)); $('next').onclick = () => go(here + 1);
 $('copy').onclick = async e => {
   const b = e.currentTarget;

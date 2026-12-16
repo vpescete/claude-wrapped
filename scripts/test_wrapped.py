@@ -1,5 +1,5 @@
 """python3 scripts/test_wrapped.py"""
-import datetime as dt, json, subprocess, tempfile
+import datetime as dt, io, json, shutil, subprocess, tempfile, zipfile
 from pathlib import Path
 
 import persona, sources as src, wrapped
@@ -75,6 +75,16 @@ def test_commits():
         found = src.read_commits([Path(d), Path(d)], 2026, "ann@")
         assert found == {("2026-03-01T09:00:00+00:00", "feat: one"): {"merge": False, "files": ["a.py"]}}
         assert src.read_commits([Path(d)], 2026, "bob") == {}
+
+
+def test_zip():
+    if not shutil.which("node"):
+        return print("skipped: node is not installed")
+    code = (wrapped.TEMPLATE / "zip.js").read_text() + """
+        const parts = zip([['story/01-è.txt', new TextEncoder().encode('ciao')], ['b.bin', new Uint8Array(70000).fill(7)]]);
+        process.stdout.write(Buffer.concat(parts.map(p => Buffer.from(p))));"""
+    z = zipfile.ZipFile(io.BytesIO(subprocess.run(["node", "-e", code], check=True, capture_output=True).stdout))
+    assert z.testzip() is None and z.namelist() == ["story/01-è.txt", "b.bin"] and z.read("story/01-è.txt") == b"ciao"
 
 
 def test_empty_machine_and_anonymous():

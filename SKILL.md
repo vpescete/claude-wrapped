@@ -17,13 +17,14 @@ description: Builds the user's year in review for Claude Code, a "Wrapped" story
    ```
    `--author` is a regex matched on `email name`. `--lang` is `it` if the user writes Italian, otherwise `en`. The page is `claude-wrapped-<year>.html` in the current folder.
 4. **Read `wrapped.json` before showing anything.** Do the totals make sense? Is a project name ugly? Fix it with `--alias folder=Name`. No git identity means no commit screen, which is fine.
-5. **Deliver.** If you can publish artifacts, publish the HTML file as it is, private, titled "Claude Wrapped <year>". Otherwise open the file in the browser.
-6. **Report** the five or six most telling numbers, the period they cover, and the notes below that apply.
+5. **Deliver.** If you can publish artifacts, publish the HTML file as it is, private, titled "Claude Wrapped <year>", and declare the `downloads` capability as `true` if a tool lets you: without it the page cannot save images. Otherwise open the file in the browser, where downloads just work.
+6. **Offer the images.** The last screen has a "Download the images" button: every screen as a PNG for stories (1080x1920), posts (1080x1350), squares (1080x1080) and landscape (1920x1080), one at a time or all in a ZIP. Tell the user. If saving fails in the artifact, open the local HTML file instead.
+7. **Report** the five or six most telling numbers, the period they cover, and the notes below that apply.
 
 ## Say it when it applies
 
 - **History shorter than the year.** Claude Code deletes old transcripts. If `since` is not in January, say from when the data starts. Offer to raise `cleanupPeriodDays` in `~/.claude/settings.json` so next year is complete; change it only on a yes.
-- **Sharing.** The page shows project and skill names and, if a timer was running, the text of its prompt. Before the user shares it outside, offer `--anonymous`, which hides all of them.
+- **Sharing.** The page shows project and skill names and, if a timer was running, the text of its prompt. Before the user shares it outside, offer `--anonymous`, which hides all of them. The downloaded images leave out project names and prompt text unless the user unticks the box, but they do show skill names.
 - **Commits are not "commits by Claude".** Git only knows when the co-author line was left on.
 
 ## Other options

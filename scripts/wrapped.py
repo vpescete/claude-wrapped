@@ -140,7 +140,7 @@ def collect(o):
 
 def build(data):
     page = (TEMPLATE / "index.html").read_text(encoding="utf-8")
-    for name in ("strings.js", "scene.js", "story.js"):
+    for name in ("strings.js", "scene.js", "story.js", "zip.js", "share.js"):
         page = page.replace(f'<script src="{name}"></script>', f"<script>\n{(TEMPLATE / name).read_text(encoding='utf-8')}</script>")
     return page.replace("/*DATA*/null", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"))
 
