@@ -1,14 +1,14 @@
 # Claude Wrapped
 
-Your year with Claude Code, acted out by Clawd in 3D.
+Your year in review with Claude Code, like Spotify Wrapped but acted out by Clawd in 3D.
 
-![Claude Wrapped: Clawd standing on the year](docs/cover.png)
+![Claude Wrapped cover: Clawd, the Claude Code mascot, standing on the number 2026](docs/cover.png)
 
-A Claude Code skill that reads the history already on your computer and turns it into a short story: your commits, your busiest day, your peak hour, the skill you call most, your projects and models, whether you are a frontend, backend or full stack person, and the badges your habits earned.
+Claude Wrapped is a [Claude Code](https://code.claude.com/docs) skill. It reads the history already on your computer and turns your usage stats into a short story: your commits, your busiest day, your peak hour, the skill you call most, your projects and models, whether you are a frontend, backend or full stack developer, and the badges your habits earned.
 
 | | | |
 |:---:|:---:|:---:|
-| ![Profile](docs/persona.png) | ![Skills](docs/skills.png) | ![Badges](docs/badges.png) |
+| ![Developer profile screen: full stack, with the share of each area](docs/persona.png) | ![Most called Claude Code skills on a podium](docs/skills.png) | ![Habit badges floating over Clawd](docs/badges.png) |
 
 The screenshots use made-up data.
 
